@@ -50,7 +50,7 @@
   .barra i { display: block; height: 100%; border-radius: 999px; background: var(--azul); transition: width .3s; }
   .barra.cha i { background: #e879a6; }
   nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #0e1628; border-top: 1px solid var(--linha); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
-  nav button { flex: 1; background: none; border-radius: 0; padding: 10px 0 12px; color: var(--sub); font-size: 13px; }
+  nav button { flex: 1; min-width: 0; background: none; border-radius: 0; padding: 10px 0 12px; color: var(--sub); font-size: 13px; }
   nav button .ic { display: block; font-size: 22px; }
   nav button.ativo { color: var(--verde); }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
@@ -93,13 +93,42 @@
   #toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(14px + env(safe-area-inset-top)); background: #1e293b; border: 1px solid var(--linha); padding: 10px 16px; border-radius: 12px; display: none; z-index: 30; max-width: 90%; font-size: 15px; }
   #toast.erro { border-color: var(--vermelho); color: #fecaca; }
   svg text { fill: var(--sub); font-size: 11px; }
+  .ex { display: block; } .ex .cab { display: flex; gap: 10px; align-items: center; }
+  .ex .bola { flex: none; min-width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--linha); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+  .ex.feito .bola { background: var(--verde2); border-color: var(--verde2); color: #fff; }
+  .ex .toque { flex: 1; min-width: 0; text-align: left; background: none; padding: 4px 0; }
+  .ex .presc { font-size: 14px; color: var(--sub); font-weight: 400; }
+  .painel { background: var(--card2); border-radius: 14px; padding: 12px; margin-top: 10px; }
+  .ult { font-size: 15px; color: #cbd5e1; margin-bottom: 8px; } .ult b { color: var(--azul); }
+  .passo { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .passo span { width: 58px; font-size: 14px; color: var(--sub); }
+  .passo input { flex: 1; min-width: 0; text-align: center; font-size: 22px; font-weight: 700; padding: 10px 4px; background: var(--card); }
+  .passo button { width: 56px; height: 52px; font-size: 24px; padding: 0; background: var(--card); }
+  .feitas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .feitas button { padding: 8px 12px; font-size: 15px; background: rgba(34,197,94,.18); color: #86efac; }
+  .feitas button.sel { outline: 2px solid var(--azul); }
+  .menu button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 16px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--linha); font-size: 17px; font-weight: 600; }
+  .menu small { display: block; font-weight: 400; font-size: 14px; color: var(--sub); }
+  .voltar { background: none; color: var(--azul); padding: 8px 0; font-size: 17px; }
+  .erroCx { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.5); color: #fecaca; border-radius: 12px; padding: 10px 12px; font-size: 15px; margin-bottom: 12px; }
+  .okCx { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.4); color: #86efac; border-radius: 12px; padding: 10px 12px; font-size: 15px; margin-bottom: 12px; }
+  .dif { font-size: 15px; padding: 6px 0; border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }
+  .dif.mais { color: #86efac; } .dif.menos { color: #fca5a5; } .dif.muda { color: #fcd34d; }
+  .chip.laranja { background: rgba(245,158,11,.15); color: #fcd34d; }
+  .bloco { border: 1px solid var(--linha); border-radius: 12px; padding: 10px; margin: 8px 0; } .bloco .bloco { background: var(--card2); }
+  .bloco > summary { padding: 8px 0; }
+  .min { padding: 8px 12px; font-size: 14px; } .esp { height: 12px; }
+  .arq { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linha); color: var(--txt); text-decoration: none; min-height: 48px; }
+  .arq div { flex: 1; min-width: 0; overflow-wrap: anywhere; } input[type=checkbox] { width: 26px; height: 26px; flex: none; padding: 0; }
+  label.arq { font-size: 16px; margin: 0; }
+  textarea { min-height: 90px; } a { color: var(--azul); }
   .carregando { text-align: center; color: var(--sub); padding: 40px 0; }
 </style>
 </head>
 <body>
 
 <div id="app">
-  <div style="background:#a16207;color:#fff;text-align:center;font-size:14px;padding:6px">VERSÃO DE TESTE · dados inventados</div>
+  <div id="faixa" style="background:#a16207;color:#fff;text-align:center;font-size:14px;padding:6px">VERSÃO DE TESTE</div>
   <header>
     <h1 id="titulo">Hoje</h1>
     <span id="semanaChip" class="chip"></span>
@@ -110,6 +139,7 @@
     <button data-aba="treino"><span class="ic">🏋️</span>Treino</button>
     <button data-aba="dieta"><span class="ic">🥗</span>Dieta</button>
     <button data-aba="evolucao"><span class="ic">📈</span>Evolução</button>
+    <button data-aba="mais"><span class="ic">☰</span>Mais</button>
   </nav>
 </div>
 
@@ -130,479 +160,9 @@
 
 <div id="toast"></div>
 
+<script src="nucleo.js"></script>
 <script src="config.js"></script>
-<script>
-(function () {
-  'use strict';
-  const $ = id => document.getElementById(id);
-  // A versão de teste (/teste/) divide o endereço com o app: o prefixo separa a memória dos dois.
-  const PRE = location.pathname.includes('/teste/') ? 'teste_' : '';
-  const ls = {
-    get(k) { try { return localStorage.getItem(PRE + k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(PRE + k, v); } catch (e) {} },
-    del(k) { try { localStorage.removeItem(PRE + k); } catch (e) {} },
-  };
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-
-  let S = null;           // estado vindo da planilha
-  let offset = 0;         // diferença entre relógio do servidor e do celular
-  let aba = 'hoje';
-  let treinoSel = null;   // treino aberto na aba Treino
-
-  /* ---------- utilidades ---------- */
-  function toast(msg, erro) {
-    const t = $('toast');
-    t.textContent = msg; t.className = erro ? 'erro' : ''; t.style.display = 'block';
-    clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = 'none'; }, erro ? 4500 : 2200);
-  }
-  const agora = () => Date.now() + offset;
-  function hms(ms) {
-    const s = Math.max(0, Math.floor(ms / 1000));
-    const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
-    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
-  }
-  const hhmm = ts => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
-  function diaBr(chave, comSemana) {
-    const [a, m, d] = chave.split('-').map(Number);
-    const dt = new Date(a, m - 1, d);
-    return (comSemana ? DIAS[dt.getDay()] + ' ' : '') + String(d).padStart(2, '0') + '/' + String(m).padStart(2, '0');
-  }
-  function somaDias(chave, n) {
-    const [a, m, d] = chave.split('-').map(Number);
-    const dt = new Date(a, m - 1, d + n);
-    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
-  }
-  function inicioSemana(chave) { // segunda-feira
-    const [a, m, d] = chave.split('-').map(Number);
-    const dow = new Date(a, m - 1, d).getDay();
-    return somaDias(chave, -((dow + 6) % 7));
-  }
-  const fmtMin = m => m >= 60 ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : m + ' min';
-  const num = v => v == null ? '—' : String(v).replace('.', ',');
-  const ficha = nome => S.treinos.find(t => t.nome === nome);
-
-  /* ---------- API ---------- */
-  // Os pedidos entram em fila, um por vez: toque rápido não se perde nem embaralha a tela.
-  let fila = Promise.resolve();
-  const pendentes = [];
-  function chamar(acao, dados, botao) {
-    const id = acao + JSON.stringify(dados || {});
-    // Água pode repetir (+250, +250). Nas outras ações, toque duplo no mesmo botão vale uma vez só.
-    if (acao !== 'agua' && pendentes.includes(id)) return Promise.resolve(null);
-    pendentes.push(id);
-    if (botao && acao !== 'agua') botao.disabled = true;
-    mostrarChip();
-    const p = fila.then(() => enviar(acao, dados)).then(r => {
-      pendentes.splice(pendentes.indexOf(id), 1);
-      if (botao) botao.disabled = false;
-      if (r) receber(r); else mostrarChip();
-      return r;
-    });
-    fila = p.catch(() => {});
-    return p;
-  }
-  async function enviar(acao, dados) {
-    const chave = lerChave();
-    if (!chave) return null;
-    try {
-      return await window.api(acao, Object.assign({ senha: chave }, dados || {}));
-    } catch (e) {
-      if (/(senha|chave) (incorreta|inv[aá]lida)/i.test(e.message)) {
-        // Chave trocada: este aparelho perde o acesso e a cópia local dos dados.
-        ls.del('treino_chave'); ls.del('treino_senha'); ls.del('treino_cache'); S = null;
-        pedirChave('Chave recusada. Cole a chave atual.');
-      } else toast(e.message, true);
-      return null;
-    }
-  }
-  function receber(r) {
-    S = r; offset = r.agora - Date.now();
-    ls.set('treino_cache', JSON.stringify(r));
-    desenhar();
-  }
-  function mostrarChip() {
-    const c = $('semanaChip');
-    if (pendentes.some(p => !p.startsWith('estado'))) { c.textContent = 'Salvando…'; c.className = 'chip'; return; }
-    if (!S) { c.textContent = ''; c.className = 'chip'; return; }
-    const sem = S.semana, tot = S.config.semanas;
-    c.textContent = sem == null ? 'Protocolo não iniciado' : (sem > tot ? 'Protocolo concluído' : 'Semana ' + sem + ' de ' + tot);
-    c.className = 'chip' + (sem && sem <= tot ? ' verde' : '');
-  }
-
-  /* ---------- chave de acesso (colada uma vez, fica só neste aparelho) ---------- */
-  // 'treino_senha' é o nome antigo: quem já usava o app continua entrando sem fazer nada.
-  const lerChave = () => ls.get('treino_chave') || ls.get('treino_senha') || '';
-  function pedirChave(msg) {
-    aba = 'hoje'; marcarAba();
-    $('titulo').textContent = 'Hoje';
-    $('descanso').style.display = 'none';
-    $('conteudo').innerHTML = '<div class="card"><h2>🔑 Configurar este aparelho</h2>' +
-      (msg ? '<div class="aviso">' + esc(msg) + '</div>' : '') +
-      '<div class="sub">Cole a chave de acesso. É só uma vez: ela fica salva neste aparelho.</div>' +
-      '<label for="chave">Chave de acesso</label>' +
-      '<input id="chave" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">' +
-      '<div style="height:12px"></div><button id="btChave" class="btn-grande btn-verde">Salvar chave</button></div>';
-    $('btChave').onclick = salvarChave;
-    $('chave').onkeydown = e => { if (e.key === 'Enter') salvarChave(); };
-    mostrarChip();
-  }
-  function salvarChave() {
-    const c = $('chave').value.replace(/\s+/g, '');
-    if (!c) { toast('Cole a chave primeiro.', true); return; }
-    ls.set('treino_chave', c); ls.del('treino_senha');
-    chamar('estado', {}, $('btChave'));
-  }
-
-  /* ---------- navegação ---------- */
-  document.querySelectorAll('nav button').forEach(b => b.onclick = () => irPara(b.dataset.aba));
-  function marcarAba() { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('ativo', b.dataset.aba === aba)); }
-  function irPara(a) {
-    if (!S) return;
-    aba = a; marcarAba();
-    window.scrollTo(0, 0);
-    desenhar();
-  }
-
-  /* ---------- desenho ---------- */
-  function desenhar() {
-    if (!S) return;
-    mostrarChip();
-    $('titulo').textContent = { hoje: 'Hoje', treino: 'Treino', dieta: 'Dieta', evolucao: 'Evolução' }[aba];
-    const f = { hoje: telaHoje, treino: telaTreino, dieta: telaDieta, evolucao: telaEvolucao }[aba];
-    $('conteudo').innerHTML = f();
-    ligar();
-    $('descanso').style.display = aba === 'treino' ? 'flex' : 'none';
-    tic();
-  }
-
-  function avisoProtocolo() {
-    const sem = S.semana, tot = S.config.semanas;
-    if (sem === 1) return '<div class="aviso">⚠️ <b>Semana 1:</b> cargas baixas. Foco em cadência, respiração, controle e execução correta. Depois, mande seu feedback ao treinador.</div>';
-    if (sem && sem > tot) return '<div class="aviso">✅ As ' + tot + ' semanas deste protocolo terminaram. Peça o novo protocolo ao treinador, atualize a planilha e toque em <b>Começar novo protocolo</b>.<div style="height:8px"></div><button id="btNovoProt" class="btn-verde">Começar novo protocolo</button></div>';
-    if (sem === tot) return '<div class="aviso">📌 Última semana do protocolo. Hora de combinar o próximo com o treinador.</div>';
-    return '';
-  }
-
-  function cardAcademia() {
-    const a = S.sessaoAberta;
-    if (a) {
-      const f = ficha(a.treino);
-      return '<div class="card"><h2>🏋️ Academia</h2>' +
-        '<h3>' + esc(a.treino) + '</h3><div class="sub">' + esc(f ? f.grupo : '') + '</div>' +
-        '<div class="relogio" data-desde="' + a.entrada + '">0:00</div>' +
-        '<div class="sub" style="text-align:center;margin-bottom:12px">Cheguei às ' + hhmm(a.entrada) + '</div>' +
-        '<div class="linha2"><button id="btVerEx">📋 Exercícios</button><button id="btSair" class="btn-vermelho">⏹ Fui embora</button></div>' +
-        '<div style="text-align:center"><button class="link" id="btCancSessao">Marquei sem querer (cancelar)</button></div></div>';
-    }
-    const ops = S.treinos.map(t => '<option value="' + esc(t.nome) + '"' + (t.nome === S.proximo ? ' selected' : '') + '>' +
-      esc(t.nome) + (t.grupo ? ' · ' + esc(t.grupo) : '') + (t.nome === S.proximo ? ' (próximo)' : '') + '</option>').join('');
-    return '<div class="card"><h2>🏋️ Academia</h2>' +
-      '<label>Treino de hoje</label><select id="selTreino">' + ops + '</select><div style="height:12px"></div>' +
-      '<button id="btChegar" class="btn-grande btn-verde">▶ Cheguei na academia</button></div>';
-  }
-
-  function cardCardio() {
-    const c = S.cardioAberto;
-    if (c) {
-      return '<div class="card"><h2>🏃 Cardio</h2><h3>' + esc(c.tipo) + '</h3>' +
-        '<div class="relogio" data-desde="' + c.inicio + '" data-meta="25">0:00</div>' +
-        '<div class="sub" style="text-align:center;margin-bottom:12px">Começou às ' + hhmm(c.inicio) + '</div>' +
-        '<button id="btCardioFim" class="btn-grande btn-vermelho">⏹ Finalizar cardio</button>' +
-        '<div style="text-align:center"><button class="link" id="btCancCardio">Cancelar</button></div></div>';
-    }
-    const tipos = ['Esteira', 'Bicicleta', 'Elíptico', 'Escada', 'Caminhada na rua', 'Outro'];
-    const ult = ls.get('treino_cardio_tipo') || 'Esteira';
-    return '<div class="card"><h2>🏃 Cardio</h2><div class="linha2">' +
-      '<select id="selCardio">' + tipos.map(t => '<option' + (t === ult ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
-      '<button id="btCardioIni" class="btn-azul">▶ Iniciar</button></div></div>';
-  }
-
-  function cardAgua() {
-    const h = S.agua.find(a => a.dia === S.hoje) || { agua: 0, cha: 0 };
-    const pa = Math.min(100, h.agua / S.config.metaAgua * 100), pc = Math.min(100, h.cha / S.config.metaCha * 100);
-    return '<div class="card"><h2>💧 Água e chá</h2>' +
-      '<div style="display:flex;justify-content:space-between"><b>Água</b><span class="sub">' + (h.agua / 1000).toFixed(2).replace('.', ',') + ' / ' + (S.config.metaAgua / 1000).toString().replace('.', ',') + ' L</span></div>' +
-      '<div class="barra"><i style="width:' + pa + '%"></i></div>' +
-      '<div class="linha2"><button data-agua="agua" data-ml="-250">−250</button><button data-agua="agua" data-ml="250">+250 ml</button><button data-agua="agua" data-ml="500" class="btn-azul">+500 ml</button></div>' +
-      '<div style="display:flex;justify-content:space-between;margin-top:12px"><b>Chá de hibisco 🌺</b><span class="sub">' + (h.cha / 1000).toFixed(2).replace('.', ',') + ' / ' + (S.config.metaCha / 1000).toString().replace('.', ',') + ' L</span></div>' +
-      '<div class="barra cha"><i style="width:' + pc + '%"></i></div>' +
-      '<div class="linha2"><button data-agua="cha" data-ml="-250">−250</button><button data-agua="cha" data-ml="250">+250 ml</button></div></div>';
-  }
-
-  function refeicoesReais() { return S.plano.filter(g => g.opcoes.some(o => o.opcao && o.opcao !== '—')); }
-
-  function telaHoje() {
-    const ini = inicioSemana(S.hoje);
-    const treinosSem = new Set(S.sessoes.filter(s => s.dia >= ini).map(s => s.dia)).size;
-    const cardioSem = S.cardios.filter(c => c.dia >= ini).reduce((t, c) => t + (c.min || 0), 0);
-    const refs = refeicoesReais();
-    const feitasHoje = new Set(S.dietaFeita.filter(d => d.dia === S.hoje).map(d => d.refeicao));
-    const nFeitas = refs.filter(r => feitasHoje.has(r.refeicao)).length;
-    const hojeSess = S.sessoes.filter(s => s.dia === S.hoje);
-    return avisoProtocolo() +
-      (hojeSess.length && !S.sessaoAberta ? '<div class="aviso" style="background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.4);color:#86efac">✅ Treino feito hoje: ' + hojeSess.map(s => esc(s.treino) + ' (' + fmtMin(s.min) + ')').join(', ') + '</div>' : '') +
-      cardAcademia() + cardCardio() +
-      '<div class="card"><h2>📊 Esta semana</h2><div class="grade">' +
-      '<div class="kpi"><b>' + treinosSem + '</b><span>dias de treino</span></div>' +
-      '<div class="kpi"><b>' + cardioSem + '</b><span>min de cardio</span></div>' +
-      '<div class="kpi"><b>' + nFeitas + '/' + refs.length + '</b><span>refeições hoje</span></div></div></div>' +
-      cardAgua();
-  }
-
-  /* ---------- Treino ---------- */
-  const chaveFeito = (t, i) => 'treino_feito:' + S.hoje + ':' + t + ':' + i;
-  function telaTreino() {
-    if (!S.treinos.length) return '<div class="card">Nenhum treino cadastrado. Preencha a aba "Treinos" da planilha.</div>';
-    if (!treinoSel || !ficha(treinoSel)) treinoSel = S.sessaoAberta ? S.sessaoAberta.treino : S.proximo;
-    const f = ficha(treinoSel) || S.treinos[0];
-    const chips = S.treinos.map(t => '<button data-treino="' + esc(t.nome) + '" class="' + (t.nome === f.nome ? 'sel' : '') + '">' +
-      esc(t.nome.replace(/^Treino\s*/i, 'T')) + '</button>').join('');
-    const exs = f.exercicios.map((e, i) => {
-      const feito = ls.get(chaveFeito(f.nome, i)) === '1';
-      return '<div class="ex' + (feito ? ' feito' : '') + '">' +
-        '<button class="ck" data-ck="' + i + '">' + (feito ? '✓' : '') + '</button>' +
-        '<div class="meio"><div class="nome">' + (i + 1) + '. ' + esc(e.nome) + '</div>' +
-        (e.obs ? '<div class="obs">' + esc(e.obs) + '</div>' : '') + '</div>' +
-        '<button class="vid" data-vid="' + i + '">▶ ' + (e.video ? 'Vídeo' : 'Ver') + '</button></div>';
-    }).join('');
-    const feitos = f.exercicios.filter((e, i) => ls.get(chaveFeito(f.nome, i)) === '1').length;
-    const hist = S.sessoes.slice().reverse().slice(0, 12).map(s =>
-      '<div class="hist"><span>' + diaBr(s.dia, true) + ' · ' + esc(s.treino) + '</span><span class="sub">' + hhmm(s.entrada) + '–' + hhmm(s.saida) + ' · <b style="color:var(--txt)">' + fmtMin(s.min) + '</b></span></div>').join('');
-    return '<div class="chips">' + chips + '</div>' +
-      '<div class="card"><h3>' + esc(f.nome) + '</h3><div class="sub">' + esc(f.grupo) + ' · ' + feitos + '/' + f.exercicios.length + ' feitos</div>' +
-      (S.sessaoAberta ? '<div class="sub" style="margin-top:6px">⏱ Na academia há <b class="relogioMini" data-desde="' + S.sessaoAberta.entrada + '"></b></div>' : '') +
-      '<div style="margin-top:8px">' + exs + '</div></div>' +
-      '<div class="card"><details><summary>📖 Orientações do protocolo</summary><ul>' +
-      S.orientacoes.map(o => '<li>' + esc(o) + '</li>').join('') + '</ul></details></div>' +
-      '<div class="card"><h2>Últimos treinos</h2>' + (hist || '<div class="sub">Nenhum treino registrado ainda.</div>') + '</div>' +
-      '<div style="height:70px"></div>';
-  }
-
-  function abrirVideo(e) {
-    const busca = 'https://www.youtube.com/results?search_query=' + encodeURIComponent('como fazer ' + e.nome + ' execução correta');
-    const id = idYoutube(e.video);
-    $('modalYt').onclick = () => window.open(e.video || busca, '_blank');
-    if (id) {
-      $('modalCorpo').innerHTML = '<h3 style="margin:0 0 8px">' + esc(e.nome) + '</h3>' +
-        '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>' +
-        (e.obs ? '<div class="obs" style="color:var(--laranja);margin-top:8px">' + esc(e.obs) + '</div>' : '');
-      $('modal').style.display = 'flex';
-    } else if (e.video) {
-      window.open(e.video, '_blank');
-    } else {
-      $('modalCorpo').innerHTML = '<h3 style="margin:0 0 8px">' + esc(e.nome) + '</h3>' +
-        '<p class="sub">Ainda não há vídeo salvo para este exercício. Vou abrir uma busca no YouTube.</p>' +
-        '<p class="sub">Para deixar um vídeo fixo (do YouTube ou o que o treinador mandar, salvo no Google Drive), cole o link na coluna <b>"Vídeo (link)"</b> da aba <b>Treinos</b> da planilha.</p>';
-      $('modalYt').textContent = 'Buscar no YouTube';
-      $('modal').style.display = 'flex';
-      return;
-    }
-    $('modalYt').textContent = 'Abrir no YouTube';
-  }
-  function idYoutube(u) {
-    if (!u) return null;
-    const m = String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
-    return m ? m[1] : null;
-  }
-  $('modalFechar').onclick = () => { $('modal').style.display = 'none'; $('modalCorpo').innerHTML = ''; };
-
-  /* ---------- Descanso ---------- */
-  let dAlvo = null, dDur = null, dAvisou = false, audio = null;
-  function dBase() { return Number(ls.get('treino_descanso')) || (S && S.config.descanso) || 90; }
-  function dMostrar() {
-    const el = $('dTempo');
-    if (dAlvo) {
-      const rest = dAlvo - Date.now();
-      el.textContent = (rest < 0 ? '+' : '') + hms(Math.abs(rest));
-      $('descanso').classList.toggle('fim', rest <= 0);
-      if (rest <= 0 && !dAvisou) { dAvisou = true; bip(); }
-      $('dAcao').textContent = 'Parar';
-      $('dAcao').className = 'btn-vermelho';
-    } else {
-      el.textContent = hms(dBase() * 1000);
-      $('descanso').classList.remove('fim');
-      $('dAcao').textContent = 'Descansar';
-      $('dAcao').className = 'btn-verde';
-    }
-  }
-  function bip() {
-    try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
-    try {
-      if (!audio) return;
-      [0, 0.35, 0.7].forEach(t => {
-        const o = audio.createOscillator(), g = audio.createGain();
-        o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
-        g.gain.setValueAtTime(0.4, audio.currentTime + t);
-        g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + t + 0.3);
-        o.start(audio.currentTime + t); o.stop(audio.currentTime + t + 0.3);
-      });
-    } catch (e) {}
-  }
-  $('dAcao').onclick = () => {
-    try { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {}
-    if (dAlvo) { dAlvo = null; } else { dDur = dBase(); dAlvo = Date.now() + dDur * 1000; dAvisou = false; }
-    dMostrar();
-  };
-  function dAjusta(s) {
-    if (dAlvo) { dAlvo += s * 1000; if (dAlvo - Date.now() > 0) dAvisou = false; }
-    else ls.set('treino_descanso', String(Math.max(15, Math.min(300, dBase() + s))));
-    dMostrar();
-  }
-  $('dMenos').onclick = () => dAjusta(-15);
-  $('dMais').onclick = () => dAjusta(15);
-
-  /* ---------- Dieta ---------- */
-  function telaDieta() {
-    const hoje = S.dietaFeita.filter(d => d.dia === S.hoje);
-    const refs = refeicoesReais();
-    const blocos = S.plano.map(g => {
-      const real = g.opcoes.some(o => o.opcao && o.opcao !== '—');
-      if (!real) return '<div class="ref"><div class="tit">' + esc(g.refeicao) + '</div>' + g.opcoes.map(o => '<div class="nota" style="font-size:14px">' + esc(o.texto) + (o.obs ? ' — ' + esc(o.obs) : '') + '</div>').join('') + '</div>';
-      const marc = hoje.find(d => d.refeicao === g.refeicao);
-      return '<div class="ref"><div class="tit"><span>' + esc(g.refeicao) + '</span>' +
-        (marc ? '<span class="chip verde">✓ ' + esc(marc.hora) + '</span>' : '<span class="chip">pendente</span>') + '</div>' +
-        g.opcoes.map(o => '<button class="op' + (marc && marc.opcao === o.opcao ? ' sel' : '') + '" data-ref="' + esc(g.refeicao) + '" data-op="' + esc(o.opcao) + '">' +
-          '<b>' + (marc && marc.opcao === o.opcao ? '✓' : esc(o.opcao)) + '</b>' + esc(o.texto) +
-          (o.obs ? '<div class="nota">' + esc(o.obs) + '</div>' : '') + '</button>').join('') + '</div>';
-    }).join('');
-    // últimos 7 dias
-    let barras = '';
-    for (let i = 6; i >= 0; i--) {
-      const d = somaDias(S.hoje, -i);
-      const n = new Set(S.dietaFeita.filter(x => x.dia === d).map(x => x.refeicao)).size;
-      const a = (S.agua.find(x => x.dia === d) || { agua: 0 }).agua;
-      const p = refs.length ? Math.round(n / refs.length * 100) : 0;
-      barras += '<div style="flex:1;text-align:center"><div style="height:70px;display:flex;align-items:flex-end;justify-content:center">' +
-        '<div style="width:60%;height:' + Math.max(4, p * 0.7) + 'px;background:' + (p >= 100 ? 'var(--verde)' : p >= 60 ? 'var(--laranja)' : 'var(--vermelho)') + ';border-radius:6px 6px 2px 2px"></div></div>' +
-        '<div style="font-size:12px;font-weight:700">' + n + '/' + refs.length + '</div>' +
-        '<div style="font-size:11px;color:var(--sub)">' + diaBr(d, true).split(' ')[0] + '</div>' +
-        '<div style="font-size:11px;color:var(--azul)">' + (a / 1000).toFixed(1).replace('.', ',') + 'L</div></div>';
-    }
-    return '<div class="card"><h2>🍽 Refeições de hoje</h2><div class="sub" style="margin-bottom:6px">Toque na opção que você comeu. Tocar de novo desmarca.</div>' + blocos + '</div>' +
-      cardAgua() +
-      '<div class="card"><h2>📅 Últimos 7 dias</h2><div style="display:flex;gap:4px">' + barras + '</div></div>';
-  }
-
-  /* ---------- Evolução ---------- */
-  const CAMPOS = [['peso', 'Peso', 'kg'], ['cintura', 'Cintura', 'cm'], ['abdomen', 'Abdômen', 'cm'], ['peito', 'Peito', 'cm'],
-    ['braco', 'Braço', 'cm'], ['coxa', 'Coxa', 'cm'], ['quadril', 'Quadril', 'cm'], ['panturrilha', 'Panturrilha', 'cm']];
-
-  function grafPeso() {
-    const pts = S.medidas.filter(m => m.peso != null);
-    if (pts.length < 2) return '<div class="sub">O gráfico aparece a partir da segunda pesagem.</div>';
-    const W = 340, H = 160, pl = 34, pr = 10, pt = 10, pb = 24;
-    const vs = pts.map(p => p.peso);
-    let mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs);
-    if (mx - mn < 2) { mn -= 1; mx += 1; }
-    const x = i => pl + (W - pl - pr) * (pts.length === 1 ? 0.5 : i / (pts.length - 1));
-    const y = v => pt + (H - pt - pb) * (1 - (v - mn) / (mx - mn));
-    const linha = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.peso).toFixed(1)).join(' ');
-    let g = '';
-    [mn, (mn + mx) / 2, mx].forEach(v => {
-      g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#24314f"/>' +
-        '<text x="' + (pl - 4) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v.toFixed(1).replace('.', ',') + '</text>';
-    });
-    const rot = [0, pts.length - 1];
-    if (pts.length > 2) rot.splice(1, 0, Math.floor((pts.length - 1) / 2));
-    rot.forEach(i => { g += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + diaBr(pts[i].dia) + '</text>'; });
-    const pontos = pts.map((p, i) => '<circle cx="' + x(i) + '" cy="' + y(p.peso) + '" r="3.5" fill="#22c55e"><title>' + diaBr(p.dia) + ': ' + num(p.peso) + ' kg</title></circle>').join('');
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%">' + g + '<path d="' + linha + '" fill="none" stroke="#22c55e" stroke-width="2.5"/>' + pontos + '</svg>';
-  }
-
-  function telaEvolucao() {
-    const hojeM = S.medidas.find(m => m.dia === S.hoje) || {};
-    const form = CAMPOS.map(c => '<div><label>' + c[1] + ' (' + c[2] + ')</label><input inputmode="decimal" data-med="' + c[0] + '" placeholder="' + (hojeM[c[0]] != null ? num(hojeM[c[0]]) : '') + '"></div>').join('');
-    let comp = '';
-    CAMPOS.forEach(c => {
-      const vals = S.medidas.filter(m => m[c[0]] != null);
-      if (!vals.length) return;
-      const pri = vals[0][c[0]], ult = vals[vals.length - 1][c[0]], dif = Math.round((ult - pri) * 10) / 10;
-      comp += '<tr><td>' + c[1] + '</td><td>' + num(pri) + '</td><td>' + num(ult) + '</td><td class="' + (dif > 0 ? 'pos' : dif < 0 ? 'neg' : '') + '">' + (dif > 0 ? '+' : '') + num(dif) + '</td></tr>';
-    });
-    const pri = S.medidas[0], ult = S.medidas[S.medidas.length - 1];
-    const totTreinos = S.sessoes.filter(s => !S.config.inicioProtocolo || s.dia >= S.config.inicioProtocolo).length;
-    const mediaMin = S.sessoes.length ? Math.round(S.sessoes.reduce((t, s) => t + s.min, 0) / S.sessoes.length) : 0;
-    const totCardio = S.cardios.filter(c => !S.config.inicioProtocolo || c.dia >= S.config.inicioProtocolo).reduce((t, c) => t + c.min, 0);
-    const hist = S.medidas.slice().reverse().slice(0, 15).map(m =>
-      '<div class="hist"><span>' + diaBr(m.dia, true) + '</span><span class="sub">' +
-      CAMPOS.filter(c => m[c[0]] != null).map(c => c[1] + ' <b style="color:var(--txt)">' + num(m[c[0]]) + '</b>').join(' · ') + '</span></div>').join('');
-    return '<div class="card"><h2>🏆 Protocolo atual</h2><div class="grade">' +
-      '<div class="kpi"><b>' + totTreinos + '</b><span>treinos</span></div>' +
-      '<div class="kpi"><b>' + fmtMin(mediaMin) + '</b><span>média na academia</span></div>' +
-      '<div class="kpi"><b>' + totCardio + '</b><span>min de cardio</span></div></div></div>' +
-      '<div class="card"><h2>⚖️ Peso</h2>' + grafPeso() + '</div>' +
-      (comp ? '<div class="card"><h2>📏 Comparação</h2><table><tr><th>Medida</th><th>' + diaBr(pri.dia) + '</th><th>' + diaBr(ult.dia) + '</th><th>Dif.</th></tr>' + comp + '</table></div>' : '') +
-      '<div class="card"><h2>➕ Lançar medidas de hoje</h2><div class="sub">Preencha só o que mediu. Se lançar de novo hoje, atualiza.</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">' + form + '</div>' +
-      '<label>Observação</label><input id="medObs"><div style="height:12px"></div>' +
-      '<button id="btMedidas" class="btn-grande btn-verde">Salvar</button></div>' +
-      '<div class="card"><h2>Histórico</h2>' + (hist || '<div class="sub">Nenhuma medida lançada ainda.</div>') + '</div>';
-  }
-
-  /* ---------- eventos ---------- */
-  function ligar() {
-    const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
-    on('btChegar', function () { chamar('chegar', { treino: $('selTreino').value }, this).then(r => { if (r) { treinoSel = r.sessaoAberta && r.sessaoAberta.treino; toast('Bom treino! 💪'); } }); });
-    on('btSair', function () {
-      if (!confirm('Marcar a saída da academia agora?')) return;
-      chamar('sair', {}, this).then(r => { if (r) { const s = r.sessoes[r.sessoes.length - 1]; toast('Treino registrado: ' + fmtMin(s ? s.min : 0)); } });
-    });
-    on('btCancSessao', function () { if (confirm('Cancelar a chegada marcada? O registro será apagado.')) chamar('cancelarSessao', {}, this); });
-    on('btVerEx', () => { treinoSel = S.sessaoAberta.treino; irPara('treino'); });
-    on('btCardioIni', function () { const t = $('selCardio').value; ls.set('treino_cardio_tipo', t); chamar('cardioIniciar', { tipo: t }, this); });
-    on('btCardioFim', function () { chamar('cardioFinalizar', {}, this).then(r => { if (r) { const c = r.cardios[r.cardios.length - 1]; toast('Cardio: ' + (c ? c.min : 0) + ' min'); } }); });
-    on('btCancCardio', function () { if (confirm('Cancelar este cardio? O registro será apagado.')) chamar('cancelarCardio', {}, this); });
-    on('btNovoProt', function () { if (confirm('Começar um novo protocolo hoje? A contagem de semanas volta para 1.')) chamar('novoProtocolo', {}, this); });
-    on('btMedidas', function () {
-      const m = {};
-      document.querySelectorAll('[data-med]').forEach(i => { if (i.value.trim()) m[i.dataset.med] = i.value.trim(); });
-      chamar('medidas', { medidas: m, obs: $('medObs').value.trim() }, this).then(r => { if (r) toast('Medidas salvas ✅'); });
-    });
-    document.querySelectorAll('[data-agua]').forEach(b => b.onclick = function () { chamar('agua', { tipo: b.dataset.agua, ml: Number(b.dataset.ml) }, this); });
-    document.querySelectorAll('[data-ref]').forEach(b => b.onclick = function () { chamar('refeicao', { refeicao: b.dataset.ref, opcao: b.dataset.op }, this); });
-    document.querySelectorAll('[data-treino]').forEach(b => b.onclick = () => { treinoSel = b.dataset.treino; desenhar(); });
-    const f = aba === 'treino' ? (ficha(treinoSel) || S.treinos[0]) : null;
-    document.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => {
-      const k = chaveFeito(f.nome, b.dataset.ck);
-      if (ls.get(k) === '1') ls.del(k); else ls.set(k, '1');
-      desenhar();
-    });
-    document.querySelectorAll('[data-vid]').forEach(b => b.onclick = () => abrirVideo(f.exercicios[Number(b.dataset.vid)]));
-  }
-
-  /* ---------- relógio ---------- */
-  function tic() {
-    document.querySelectorAll('[data-desde]').forEach(el => {
-      const ms = agora() - Number(el.dataset.desde);
-      el.textContent = hms(ms);
-      if (el.dataset.meta) el.style.color = ms >= Number(el.dataset.meta) * 60000 ? 'var(--verde)' : '';
-    });
-    if (aba === 'treino') dMostrar();
-  }
-  setInterval(tic, 1000);
-
-  // Ao voltar para o app (ex.: depois de bloquear a tela), busca o estado atualizado
-  document.addEventListener('visibilitychange', () => {
-    const digitando = [...document.querySelectorAll('[data-med], #medObs')].some(i => i.value); // não apagar medidas em digitação
-    if (document.visibilityState === 'visible' && lerChave() && S && !pendentes.length && !digitando) chamar('estado');
-  });
-
-  /* ---------- início ---------- */
-  if (lerChave()) {
-    try { const c = JSON.parse(ls.get('treino_cache') || 'null'); if (c) { S = c; desenhar(); } } catch (e) {}
-    chamar('estado').then(() => {
-      if (!S && lerChave()) {
-        $('conteudo').innerHTML = '<div class="card">Não consegui buscar seus dados.<div style="height:12px"></div><button id="btDeNovo" class="btn-grande btn-verde">Tentar de novo</button></div>';
-        $('btDeNovo').onclick = () => location.reload();
-      }
-    });
-  } else {
-    pedirChave();
-  }
-
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-})();
-</script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
