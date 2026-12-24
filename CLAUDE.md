@@ -8,6 +8,7 @@ Falar em português simples e dizer onde clicar.
 - Dados: planilha Google privada. Servidor: Apps Script ligado à planilha (o código não está aqui).
 - Acesso: chave longa colada uma vez e salva no aparelho (`treino_chave`), enviada no campo `senha`. O servidor valida em toda leitura e gravação.
 - Testes: `node testes/app.test.js` (servidor falso, dados inventados).
+- Versão de teste: `testes/gerar-teste.sh PASTA` monta `teste/` (dados inventados, `testes/demo/config.js`), publicada em `/treino/teste/`. Memória e cópias separadas do app real por prefixo.
 
 ## Regras
 - NUNCA colocar no GitHub: chaves, dados de saúde, histórico, protocolos pagos, endereço da planilha. Vale também para testes, commits e este arquivo.
@@ -23,7 +24,7 @@ Falar em português simples e dizer onde clicar.
 
 ## Andamento
 - [x] 0. Diagnóstico (aprovado)
-- [ ] 1. Base: feitos backup e correções do app (branch `claude/etapa-1-base`, não publicado). Falta: ver o código do Apps Script, gerar/trocar a chave pela planilha, rever o bloqueio de 15 min, testar no iPhone, publicar.
+- [ ] 1. Base: feitos backup e correções do app (branch `claude/etapa-1-base`; no ar só a versão de teste com dados inventados). Falta: ver o código do Apps Script, gerar/trocar a chave pela planilha, rever o bloqueio de 15 min, testar no iPhone, publicar.
 - [ ] 2. Protocolos (treino e dieta: rascunho, ativo, encerrado; só um ativo)
 - [ ] 3. Registro diário (cargas, refeições, medidas; sem internet, com código único por registro)
 - [ ] 4. Biblioteca (pasta privada no Drive)

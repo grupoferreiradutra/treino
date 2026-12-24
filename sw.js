@@ -1,6 +1,8 @@
 // Service worker: deixa o app instalável e abre a tela mesmo com internet fraca.
 // Os registros SEMPRE vão direto para a planilha (nunca ficam guardados só no celular).
-const VERSAO = 'treino-v2';
+// Teste e app dividem o endereço: cada um só mexe nas próprias cópias.
+const PREFIXO = self.location.pathname.includes('/teste/') ? 'treino-teste-v' : 'treino-v';
+const VERSAO = PREFIXO + '2';
 const ARQUIVOS = ['./', './index.html', './config.js', './treino.webmanifest', './treino-192.png', './treino-512.png', './treino-apple.png'];
 
 self.addEventListener('install', e => {
@@ -9,7 +11,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIXO) && k !== VERSAO).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
