@@ -1,0 +1,16 @@
+{
+  "name": "Treino TESTE",
+  "short_name": "Treino TESTE",
+  "description": "Treinos, dieta e evolução corporal",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    { "src": "treino-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "treino-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
