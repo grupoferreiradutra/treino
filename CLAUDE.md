@@ -4,11 +4,15 @@ O dono é o único usuário, usa no iPhone durante o treino e não é programado
 Falar em português simples e dizer onde clicar.
 
 ## Estrutura
-- `index.html` (telas), `config.js` (endereço e chamada do servidor), `sw.js` (abre sem internet): GitHub Pages, código PÚBLICO. O que entra na `main` vai ao ar.
-- Dados: planilha Google privada. Servidor: Apps Script ligado à planilha (o código não está aqui).
-- Acesso: chave longa colada uma vez e salva no aparelho (`treino_chave`), enviada no campo `senha`. O servidor valida em toda leitura e gravação.
-- Testes: `node testes/app.test.js` (servidor falso, dados inventados).
-- Versão de teste: `testes/gerar-teste.sh PASTA` monta `teste/` (dados inventados, `testes/demo/config.js`), publicada em `/treino/teste/`. Memória e cópias separadas do app real por prefixo.
+- GitHub Pages, código PÚBLICO. O que entra na `main` vai ao ar.
+- `index.html` (estilo e esqueleto), `app.js` (telas e sincronização), `nucleo.js` (regras sem tela: validar e comparar ciclo, proibidos, texto para a IA), `config.js` (endereço e chamada do servidor), `sw.js` (abre sem internet; subir a VERSAO e a lista ao criar arquivo).
+- `servidor/Codigo.gs`: cópia do servidor. O que vale é o colado no Apps Script da planilha; ao mudar, o dono precisa colar de novo e publicar "Nova versão".
+- Dados: planilha Google privada. As abas Treinos, Dieta e Orientações são as originais e não são alteradas; o app usa Protocolos, Séries, Saúde e as abas de registro. Biblioteca: pasta "App Treino - Biblioteca" no Drive.
+- Acesso: chave longa, criada no menu App Treino da planilha, colada uma vez no aparelho. O servidor guarda só o resumo SHA-256 e confere em toda leitura e gravação.
+- Registros: gravados primeiro no aparelho (`fila`), depois enviados. Cada um tem `id` fixo e hora (`at`): reenviar não duplica, o mais novo vence. A fila nunca é apagada sem confirmação do servidor.
+- A regra de exercício proibido existe em `nucleo.js` e no servidor: mudar nos dois.
+- Testes: `node testes/servidor.test.js` e `node testes/app.test.js` (Codigo.gs de verdade sobre planilha falsa).
+- Versão de teste: `testes/gerar-teste.sh PASTA` monta `teste/`, publicada em `/treino/teste/`. Chave `demo-2026` = dados inventados no aparelho; a chave verdadeira = planilha verdadeira.
 
 ## Regras
 - NUNCA colocar no GitHub: chaves, dados de saúde, histórico, protocolos pagos, endereço da planilha. Vale também para testes, commits e este arquivo.
@@ -24,8 +28,7 @@ Falar em português simples e dizer onde clicar.
 
 ## Andamento
 - [x] 0. Diagnóstico (aprovado)
-- [ ] 1. Base: feitos backup e correções do app (branch `claude/etapa-1-base`; no ar só a versão de teste com dados inventados). Falta: ver o código do Apps Script, gerar/trocar a chave pela planilha, rever o bloqueio de 15 min, testar no iPhone, publicar.
-- [ ] 2. Protocolos (treino e dieta: rascunho, ativo, encerrado; só um ativo)
-- [ ] 3. Registro diário (cargas, refeições, medidas; sem internet, com código único por registro)
-- [ ] 4. Biblioteca (pasta privada no Drive)
-- [ ] 5. Novo ciclo com IA (gerar texto, importar JSON, comparar, ativar)
+- Etapas 1 a 5 programadas de uma vez, a pedido do dono ("Continue e finalize o meu app"). Testadas só em simulação.
+- [ ] Dono: instalar `servidor/Codigo.gs`, gerar a chave e testar em `/treino/teste/`.
+- [ ] Publicar na `main` (raiz) só com OK do dono. O app antigo não conversa com o servidor novo.
+- [ ] Protocolo pago: o dono vai enviar o arquivo; transcrever em JSON `treino-app-v1` e importar como rascunho (nunca no GitHub).
