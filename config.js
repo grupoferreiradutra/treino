@@ -5,14 +5,18 @@ window.TREINO_API = 'https://script.google.com/macros/s/AKfycbwqJhztvL_SVizgUBqU
 // Chamada à API: POST com JSON em texto (sem login do Google; funciona com várias contas no celular).
 window.api = async function (acao, dados) {
   let r;
+  const corte = new AbortController();
+  const relogio = setTimeout(() => corte.abort(), 25000);
   try {
     r = await fetch(window.TREINO_API, {
       method: 'POST',
       body: JSON.stringify(Object.assign({ acao: acao }, dados || {})),
+      signal: corte.signal,
     });
   } catch (e) {
-    throw new Error('Sem conexão com a internet. Tente de novo.');
-  }
+    if (e.name === 'AbortError') throw new Error('A internet demorou demais. Confira se salvou antes de repetir.');
+    throw new Error('Sem conexão. Confira se salvou antes de repetir.');
+  } finally { clearTimeout(relogio); }
   let j;
   try { j = await r.json(); } catch (e) { throw new Error('O servidor não respondeu direito. Tente de novo.'); }
   if (!j.ok) throw new Error(j.erro || 'Erro desconhecido.');

@@ -1,6 +1,6 @@
 // Service worker: deixa o app instalável e abre a tela mesmo com internet fraca.
 // Os registros SEMPRE vão direto para a planilha (nunca ficam guardados só no celular).
-const VERSAO = 'treino-v1';
+const VERSAO = 'treino-v2';
 const ARQUIVOS = ['./', './index.html', './config.js', './treino.webmanifest', './treino-192.png', './treino-512.png', './treino-apple.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // API do Google: não mexe
   e.respondWith(
     fetch(e.request)
-      .then(r => { const copia = r.clone(); caches.open(VERSAO).then(c => c.put(e.request, copia)); return r; })
+      .then(r => { if (r.ok) { const copia = r.clone(); caches.open(VERSAO).then(c => c.put(e.request, copia)); } return r; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -29,7 +29,7 @@
   .card h3 { font-size: 17px; margin: 0 0 4px; }
   .sub { color: var(--sub); font-size: 14px; }
   .aviso { background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.4); color: #fcd34d; border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
-  button { font: inherit; border: 0; border-radius: 12px; padding: 12px 14px; cursor: pointer; color: var(--txt); background: var(--card2); }
+  button { font: inherit; border: 0; border-radius: 12px; padding: 12px 14px; cursor: pointer; color: var(--txt); background: var(--card2); min-height: 44px; touch-action: manipulation; }
   button:disabled { opacity: .55; }
   .btn-grande { width: 100%; padding: 18px; font-size: 18px; font-weight: 700; }
   .btn-verde { background: var(--verde2); color: #fff; }
@@ -49,7 +49,7 @@
   .barra i { display: block; height: 100%; border-radius: 999px; background: var(--azul); transition: width .3s; }
   .barra.cha i { background: #e879a6; }
   nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #0e1628; border-top: 1px solid var(--linha); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
-  nav button { flex: 1; background: none; border-radius: 0; padding: 10px 0 12px; color: var(--sub); font-size: 12px; }
+  nav button { flex: 1; background: none; border-radius: 0; padding: 10px 0 12px; color: var(--sub); font-size: 13px; }
   nav button .ic { display: block; font-size: 22px; }
   nav button.ativo { color: var(--verde); }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
@@ -57,7 +57,7 @@
   .chips button.sel { background: var(--verde2); color: #fff; }
   .ex { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--linha); }
   .ex:first-child { border-top: 0; }
-  .ex .ck { flex: none; width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--linha); background: none; padding: 0; font-size: 18px; }
+  .ex .ck { flex: none; width: 44px; height: 44px; border-radius: 10px; border: 2px solid var(--linha); background: none; padding: 0; font-size: 18px; }
   .ex.feito .ck { background: var(--verde2); border-color: var(--verde2); }
   .ex.feito .nome { text-decoration: line-through; color: var(--sub); }
   .ex .meio { flex: 1; min-width: 0; }
@@ -91,24 +91,13 @@
   #modal iframe { width: 100%; aspect-ratio: 16/9; border: 0; border-radius: 10px; background: #000; }
   #toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(14px + env(safe-area-inset-top)); background: #1e293b; border: 1px solid var(--linha); padding: 10px 16px; border-radius: 12px; display: none; z-index: 30; max-width: 90%; font-size: 15px; }
   #toast.erro { border-color: var(--vermelho); color: #fecaca; }
-  #login { max-width: 380px; margin: 18vh auto 0; padding: 0 20px; text-align: center; }
-  #login .logo { font-size: 56px; }
   svg text { fill: var(--sub); font-size: 11px; }
   .carregando { text-align: center; color: var(--sub); padding: 40px 0; }
 </style>
 </head>
 <body>
 
-<div id="login" style="display:none">
-  <div class="logo">💪</div>
-  <h1>Treino e Dieta</h1>
-  <p class="sub">Digite a senha que está na aba "Config" da sua planilha.</p>
-  <input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
-  <div style="height:10px"></div>
-  <button class="btn-grande btn-verde" id="btEntrar">Entrar</button>
-</div>
-
-<div id="app" style="display:none">
+<div id="app">
   <header>
     <h1 id="titulo">Hoje</h1>
     <span id="semanaChip" class="chip"></span>
@@ -156,7 +145,6 @@
   let offset = 0;         // diferença entre relógio do servidor e do celular
   let aba = 'hoje';
   let treinoSel = null;   // treino aberto na aba Treino
-  let ocupado = false;
 
   /* ---------- utilidades ---------- */
   function toast(msg, erro) {
@@ -191,22 +179,37 @@
   const ficha = nome => S.treinos.find(t => t.nome === nome);
 
   /* ---------- API ---------- */
-  async function chamar(acao, dados, botao) {
-    if (ocupado) return null;
-    ocupado = true;
-    const txt = botao ? botao.innerHTML : '';
-    if (botao) { botao.disabled = true; botao.innerHTML = 'Aguarde…'; }
-    try {
-      const r = await window.api(acao, Object.assign({ senha: ls.get('treino_senha') || '' }, dados || {}));
-      receber(r);
+  // Os pedidos entram em fila, um por vez: toque rápido não se perde nem embaralha a tela.
+  let fila = Promise.resolve();
+  const pendentes = [];
+  function chamar(acao, dados, botao) {
+    const id = acao + JSON.stringify(dados || {});
+    // Água pode repetir (+250, +250). Nas outras ações, toque duplo no mesmo botão vale uma vez só.
+    if (acao !== 'agua' && pendentes.includes(id)) return Promise.resolve(null);
+    pendentes.push(id);
+    if (botao && acao !== 'agua') botao.disabled = true;
+    mostrarChip();
+    const p = fila.then(() => enviar(acao, dados)).then(r => {
+      pendentes.splice(pendentes.indexOf(id), 1);
+      if (botao) botao.disabled = false;
+      if (r) receber(r); else mostrarChip();
       return r;
+    });
+    fila = p.catch(() => {});
+    return p;
+  }
+  async function enviar(acao, dados) {
+    const chave = lerChave();
+    if (!chave) return null;
+    try {
+      return await window.api(acao, Object.assign({ senha: chave }, dados || {}));
     } catch (e) {
-      if (/senha/i.test(e.message)) { ls.del('treino_senha'); mostrarLogin(e.message); }
-      else toast(e.message, true);
+      if (/(senha|chave) (incorreta|inv[aá]lida)/i.test(e.message)) {
+        // Chave trocada: este aparelho perde o acesso e a cópia local dos dados.
+        ls.del('treino_chave'); ls.del('treino_senha'); ls.del('treino_cache'); S = null;
+        pedirChave('Chave recusada. Cole a chave atual.');
+      } else toast(e.message, true);
       return null;
-    } finally {
-      ocupado = false;
-      if (botao && document.body.contains(botao)) { botao.disabled = false; botao.innerHTML = txt; }
     }
   }
   function receber(r) {
@@ -214,28 +217,45 @@
     ls.set('treino_cache', JSON.stringify(r));
     desenhar();
   }
+  function mostrarChip() {
+    const c = $('semanaChip');
+    if (pendentes.some(p => !p.startsWith('estado'))) { c.textContent = 'Salvando…'; c.className = 'chip'; return; }
+    if (!S) { c.textContent = ''; c.className = 'chip'; return; }
+    const sem = S.semana, tot = S.config.semanas;
+    c.textContent = sem == null ? 'Protocolo não iniciado' : (sem > tot ? 'Protocolo concluído' : 'Semana ' + sem + ' de ' + tot);
+    c.className = 'chip' + (sem && sem <= tot ? ' verde' : '');
+  }
 
-  /* ---------- login ---------- */
-  function mostrarLogin(msg) {
-    $('app').style.display = 'none'; $('login').style.display = 'block';
-    if (msg) toast(msg, true);
-    setTimeout(() => $('senha').focus(), 100);
+  /* ---------- chave de acesso (colada uma vez, fica só neste aparelho) ---------- */
+  // 'treino_senha' é o nome antigo: quem já usava o app continua entrando sem fazer nada.
+  const lerChave = () => ls.get('treino_chave') || ls.get('treino_senha') || '';
+  function pedirChave(msg) {
+    aba = 'hoje'; marcarAba();
+    $('titulo').textContent = 'Hoje';
+    $('descanso').style.display = 'none';
+    $('conteudo').innerHTML = '<div class="card"><h2>🔑 Configurar este aparelho</h2>' +
+      (msg ? '<div class="aviso">' + esc(msg) + '</div>' : '') +
+      '<div class="sub">Cole a chave de acesso. É só uma vez: ela fica salva neste aparelho.</div>' +
+      '<label for="chave">Chave de acesso</label>' +
+      '<input id="chave" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">' +
+      '<div style="height:12px"></div><button id="btChave" class="btn-grande btn-verde">Salvar chave</button></div>';
+    $('btChave').onclick = salvarChave;
+    $('chave').onkeydown = e => { if (e.key === 'Enter') salvarChave(); };
+    mostrarChip();
   }
-  async function entrar() {
-    const s = $('senha').value.trim();
-    if (!s) return;
-    ls.set('treino_senha', s);
-    const r = await chamar('estado', {}, $('btEntrar'));
-    if (r) { $('login').style.display = 'none'; $('app').style.display = 'block'; }
+  function salvarChave() {
+    const c = $('chave').value.replace(/\s+/g, '');
+    if (!c) { toast('Cole a chave primeiro.', true); return; }
+    ls.set('treino_chave', c); ls.del('treino_senha');
+    chamar('estado', {}, $('btChave'));
   }
-  $('btEntrar').onclick = entrar;
-  $('senha').onkeydown = e => { if (e.key === 'Enter') entrar(); };
 
   /* ---------- navegação ---------- */
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => irPara(b.dataset.aba));
+  function marcarAba() { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('ativo', b.dataset.aba === aba)); }
   function irPara(a) {
-    aba = a;
-    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('ativo', b.dataset.aba === a));
+    if (!S) return;
+    aba = a; marcarAba();
     window.scrollTo(0, 0);
     desenhar();
   }
@@ -243,9 +263,7 @@
   /* ---------- desenho ---------- */
   function desenhar() {
     if (!S) return;
-    const sem = S.semana, tot = S.config.semanas;
-    $('semanaChip').textContent = sem == null ? 'Protocolo não iniciado' : (sem > tot ? 'Protocolo concluído' : 'Semana ' + sem + ' de ' + tot);
-    $('semanaChip').className = 'chip' + (sem && sem <= tot ? ' verde' : '');
+    mostrarChip();
     $('titulo').textContent = { hoje: 'Hoje', treino: 'Treino', dieta: 'Dieta', evolucao: 'Evolução' }[aba];
     const f = { hoje: telaHoje, treino: telaTreino, dieta: telaDieta, evolucao: telaEvolucao }[aba];
     $('conteudo').innerHTML = f();
@@ -562,18 +580,21 @@
 
   // Ao voltar para o app (ex.: depois de bloquear a tela), busca o estado atualizado
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && ls.get('treino_senha') && !ocupado && $('app').style.display !== 'none') {
-      window.api('estado', { senha: ls.get('treino_senha') }).then(receber).catch(() => {});
-    }
+    const digitando = [...document.querySelectorAll('[data-med], #medObs')].some(i => i.value); // não apagar medidas em digitação
+    if (document.visibilityState === 'visible' && lerChave() && S && !pendentes.length && !digitando) chamar('estado');
   });
 
   /* ---------- início ---------- */
-  if (ls.get('treino_senha')) {
-    $('app').style.display = 'block';
+  if (lerChave()) {
     try { const c = JSON.parse(ls.get('treino_cache') || 'null'); if (c) { S = c; desenhar(); } } catch (e) {}
-    chamar('estado');
+    chamar('estado').then(() => {
+      if (!S && lerChave()) {
+        $('conteudo').innerHTML = '<div class="card">Não consegui buscar seus dados.<div style="height:12px"></div><button id="btDeNovo" class="btn-grande btn-verde">Tentar de novo</button></div>';
+        $('btDeNovo').onclick = () => location.reload();
+      }
+    });
   } else {
-    mostrarLogin();
+    pedirChave();
   }
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
